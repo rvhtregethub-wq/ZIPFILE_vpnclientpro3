@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>استخراج فایل ZIP | @vpnclientpro3</title>
+
+  <!-- فونت فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- کتابخانه قدرتمند zip.js برای استخراج فایل‌های ZIP معمولی و رمزدار (AES و ZipCrypto) در مرورگر -->
+  <script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.53/dist/zip.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            slateDark: {
+              950: '#060913',
+              900: '#0b1120',
+              850: '#10182c',
+              800: '#162038',
+            },
+          },
+          animation: {
+            'glow-pulse': 'glowPulse 4s ease-in-out infinite',
+            'float-slow': 'floatSlow 6s ease-in-out infinite',
+          },
+          keyframes: {
+            glowPulse: {
+              '0%, 100%': { opacity: '0.55' },
+              '50%': { opacity: '0.95' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-4px)' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* استایل‌های سفارشی برای اسکرول‌بار و افکت‌های ظریف */
+    body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background-color: #060913;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* حاشیه درخشان ملایم دور کارت اصلی */
+    .neon-card-wrapper {
+      position: relative;
+      border-radius: 1.5rem;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.55), rgba(168, 85, 247, 0.45), rgba(16, 185, 129, 0.45));
+      box-shadow: 0 20px 50px -15px rgba(14, 165, 233, 0.18), 0 0 30px -10px rgba(168, 85, 247, 0.15);
+    }
+
+    .neon-card-inner {
+      background: linear-gradient(180deg, rgba(16, 24, 44, 0.96) 0%, rgba(11, 17, 32, 0.98) 100%);
+      border-radius: calc(1.5rem - 1px);
+      backdrop-filter: blur(16px);
+    }
+
+    /* اسکرول‌بار سفارشی */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    /* جلوگیری از انتخاب ناخواسته متن روی دکمه‌ها */
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- پس‌زمینه تزئینی نوری -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-32 right-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl animate-glow-pulse"></div>
+    <div class="absolute top-1/3 -left-24 w-80 h-80 bg-purple-600/10 rounded-full blur-3xl animate-glow-pulse"></div>
+    <div class="absolute bottom-0 right-1/3 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- هدر و نوار آیدی کانال در بالاترین بخش صفحه -->
+  <header class="w-full sticky top-0 z-30 border-b border-slate-800/80 bg-slateDark-950/85 backdrop-blur-xl">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- نشان و آیدی کانال -->
+      <div class="flex items-center gap-2.5">
+        <a
+          href="https://t.me/vpnclientpro3"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-gradient-to-l from-sky-500/20 via-indigo-500/15 to-purple-500/20 border border-sky-400/35 hover:border-sky-400/70 transition-all shadow-lg shadow-sky-500/10"
+          title="عضویت در کانال تلگرام @vpnclientpro3"
+        >
+          <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 group-hover:scale-105 transition-transform">
+            <!-- آیکون تلگرام -->
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+          </span>
+          <div class="flex flex-col text-right">
+            <span class="text-[11px] text-slate-400 leading-none mb-0.5">کانال رسمی ما</span>
+            <span dir="ltr" class="text-sm sm:text-base font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-cyan-200 to-purple-300">
+              @vpnclientpro3
+            </span>
+          </div>
+        </a>
+
+        <!-- دکمه کپی آیدی کانال -->
+        <button
+          id="copyChannelBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/80 text-xs font-medium transition-all active:scale-95"
+          title="کپی کردن آیدی کانال"
+        >
+          <svg id="copyChannelIcon" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="copyChannelText">کپی آیدی</span>
+        </button>
+      </div>
+
+      <!-- نشانگر امنیت و اجرا در دستگاه کاربر -->
+      <div class="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-3 py-1.5 rounded-xl">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>پردازش ۱۰۰٪ آفلاین در دستگاه شما</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- محتوای اصلی -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6">
+
+    <!-- عنوان و معرفی ابزار -->
+    <div class="text-center space-y-2.5">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+        استخراج آنلاین و امن فایل‌های <span class="text-sky-400">ZIP</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-400 max-w-2xl mx-auto leading-relaxed">
+        پشتیبانی کامل از فایل‌های فشرده <strong class="text-slate-200">بدون رمز</strong> و <strong class="text-amber-300">رمزدار (AES و ZipCrypto)</strong>.
+        فایل‌ها به هیچ سروری ارسال نمی‌شوند و مستقیماً در مرورگر شما باز می‌شوند.
+      </p>
+
+      <!-- نشانگر سازگاری پلتفرم‌ها -->
+      <div class="pt-1 flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs text-slate-300">
+        <span class="px-2.5 py-1 rounded-lg bg-slate-800/70 border border-slate-700/70">📱 اندروید (Android)</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-800/70 border border-slate-700/70">🍏 آیفون و آیپد (iOS)</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-800/70 border border-slate-700/70">🪟 ویندوز (Windows)</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-800/70 border border-slate-700/70">💻 مک (macOS)</span>
+      </div>
+    </div>
+
+    <!-- کارت اصلی انتخاب فایل و رمز عبور -->
+    <section class="neon-card-wrapper">
+      <div class="neon-card-inner p-5 sm:p-7 space-y-6">
+
+        <!-- منطقه کشیدن و رها کردن یا انتخاب از مدیریت فایل -->
+        <div
+          id="dropZone"
+          role="button"
+          tabindex="0"
+          aria-label="انتخاب فایل ZIP از مدیریت فایل"
+          class="group relative flex flex-col items-center justify-center text-center p-6 sm:p-10 rounded-2xl border-2 border-dashed border-slate-700 hover:border-sky-400/80 bg-slate-900/60 hover:bg-slate-800/50 transition-all cursor-pointer select-none"
+        >
+          <!-- ورودی فایل سازگار با مدیریت فایل اندروید، iOS Files، ویندوز و مک -->
+          <input
+            id="zipFileInput"
+            type="file"
+            accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream,*/*"
+            class="hidden"
+          />
+
+          <div class="w-16 h-16 mb-4 rounded-2xl bg-gradient-to-br from-sky-500/20 to-purple-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 group-hover:scale-105 transition-transform animate-float-slow">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            </svg>
+          </div>
+
+          <h2 class="text-base sm:text-lg font-bold text-white mb-1">
+            انتخاب فایل ZIP از مدیریت فایل
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mb-4 max-w-md">
+            برای باز کردن مدیریت فایل (Files / File Manager) ضربه بزنید یا فایل ZIP خود را اینجا بکشید و رها کنید
+          </p>
+
+          <button
+            id="selectFileBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 transition-all active:scale-95"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>انتخاب فایل ZIP</span>
+          </button>
+
+          <!-- نمایش نام فایل انتخاب‌شده -->
+          <div id="selectedFileBadge" class="hidden mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-xs sm:text-sm text-sky-300 max-w-full">
+            <svg class="w-4 h-4 shrink-0 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+            </svg>
+            <span id="selectedFileName" dir="ltr" class="truncate font-medium">archive.zip</span>
+            <span id="selectedFileSize" dir="ltr" class="text-slate-400 text-xs shrink-0">(0 KB)</span>
+          </div>
+        </div>
+
+        <!-- بخش وارد کردن رمز عبور و دکمه استخراج -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+          <div class="md:col-span-8 space-y-1.5">
+            <label for="zipPassword" class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-300">
+              <span>رمز عبور فایل ZIP <span class="text-slate-500 font-normal">(در صورت رمزدار بودن وارد کنید)</span></span>
+              <span id="encryptionHint" class="hidden text-[11px] text-amber-400 font-semibold">🔒 نیاز به رمز عبور</span>
+            </label>
+            <div class="relative">
+              <input
+                id="zipPassword"
+                type="password"
+                dir="ltr"
+                autocomplete="off"
+                placeholder="اگر فایل رمز ندارد خالی بگذارید..."
+                class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 text-sm text-white placeholder-slate-500 outline-none transition-all text-left"
+              />
+              <button
+                id="togglePasswordBtn"
+                type="button"
+                aria-label="نمایش یا مخفی کردن رمز عبور"
+                class="absolute inset-y-0 left-0 px-3.5 flex items-center text-slate-400 hover:text-slate-200 transition-colors"
+              >
+                <!-- آیکون چشم -->
+                <svg id="eyeOpenIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="eyeClosedIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="md:col-span-4 flex gap-2">
+            <button
+              id="extractBtn"
+              type="button"
+              disabled
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all active:scale-95"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+              </svg>
+              <span>استخراج فایل‌ها</span>
+            </button>
+
+            <button
+              id="resetBtn"
+              type="button"
+              title="پاک کردن و شروع مجدد"
+              class="hidden px-3.5 py-3 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-slate-300 border border-slate-700 transition-all active:scale-95"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- نوار وضعیت و پیشرفت -->
+        <div id="statusBox" class="hidden rounded-2xl p-4 border text-xs sm:text-sm transition-all">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="statusSpinner" class="hidden w-4 h-4 border-2 border-sky-400 border-t-transparent rounded-full animate-spin"></span>
+              <span id="statusMessage" class="font-medium leading-relaxed"></span>
+            </div>
+            <span id="progressPercent" dir="ltr" class="hidden font-bold text-sky-400">0%</span>
+          </div>
+          <div id="progressBarWrap" class="hidden w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-3">
+            <div id="progressBarFill" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- بخش نمایش فایل‌های استخراج‌شده -->
+    <section id="resultsSection" class="hidden space-y-4">
+      <div class="rounded-2xl bg-slateDark-900/90 border border-slate-800 p-4 sm:p-6 space-y-4 shadow-xl">
+
+        <!-- هدر لیست فایل‌های استخراج‌شده -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span>فایل‌های استخراج‌شده</span>
+              <span id="filesCountBadge" class="px-2.5 py-0.5 text-xs rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">0</span>
+            </h3>
+            <p id="totalExtractedSize" class="text-xs text-slate-400 mt-0.5">حجم کل: 0 KB</p>
+          </div>
+
+          <!-- دکمه دانلود یکجای همه فایل‌ها به صورت ZIP بدون رمز -->
+          <button
+            id="downloadAllZipBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-500/20 transition-all active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>دانلود همه به صورت ZIP (@vpnclientpro3)</span>
+          </button>
+        </div>
+
+        <!-- فیلد جستجو در بین فایل‌های استخراج‌شده -->
+        <div class="relative">
+          <input
+            id="searchFilesInput"
+            type="text"
+            placeholder="جستجوی نام فایل یا پوشه (مثلاً: .conf یا .ovpn یا .txt)..."
+            class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-sky-500/70 text-xs sm:text-sm text-slate-200 placeholder-slate-500 outline-none"
+          />
+          <svg class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+
+        <!-- لیست فایل‌ها -->
+        <div id="extractedFilesList" class="divide-y divide-slate-800/80 max-h-[460px] overflow-y-auto rounded-xl border border-slate-800/80 bg-slate-950/50">
+          <!-- آیتم‌ها با جاوااسکریپت اضافه می‌شوند -->
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- مودال پیش‌نمایش فایل‌های متنی و کانفیگ -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-slateDark-900 border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-4 py-3.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-sky-400">📄</span>
+          <h4 id="previewModalTitle" dir="ltr" class="text-sm font-bold text-white truncate">config.txt</h4>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="copyPreviewContentBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-medium transition-all"
+          >
+            <span>کپی متن</span>
+          </button>
+          <button
+            id="closePreviewModalBtn"
+            type="button"
+            class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+            aria-label="بستن"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="p-4 overflow-auto flex-1 bg-slate-950">
+        <pre id="previewModalContent" dir="ltr" class="text-xs sm:text-sm font-mono text-slate-200 whitespace-pre-wrap break-all leading-relaxed"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- فوتر -->
+  <footer class="w-full border-t border-slate-800/70 bg-slateDark-950/90 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>استخراج امن فایل‌های ZIP بدون ارسال به سرور (Client-Side)</span>
+      <a href="https://t.me/vpnclientpro3" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:text-sky-300 font-semibold">
+        کانال تلگرام: <span dir="ltr">@vpnclientpro3</span>
+      </a>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-medium border border-slate-600 shadow-2xl transition-all">
+  </div>
+
+  <script>
+    // تنظیمات اولیه zip.js
+    if (window.zip) {
+      zip.configure({
+        useWebWorkers: true
+      });
+    }
+
+    const CHANNEL_ID = '@vpnclientpro3';
+    const CHANNEL_SLUG = 'vpnclientpro3';
+
+    // پسوندهایی که امکان پیش‌نمایش متنی در مرورگر دارند
+    const PREVIEWABLE_EXTENSIONS = new Set([
+      'txt', 'conf', 'ovpn', 'json', 'yaml', 'yml', 'ini', 'cfg',
+      'sh', 'py', 'js', 'html', 'css', 'xml', 'csv', 'log', 'md', 'sub'
+    ]);
+
+    // وضعیت برنامه
+    let currentZipFile = null;
+    let extractedItems = []; // { name, fullPath, size, blob, url, ext }
+
+    // ارجاع به المان‌های DOM
+    const dropZone = document.getElementById('dropZone');
+    const zipFileInput = document.getElementById('zipFileInput');
+    const selectFileBtn = document.getElementById('selectFileBtn');
+    const selectedFileBadge = document.getElementById('selectedFileBadge');
+    const selectedFileName = document.getElementById('selectedFileName');
+    const selectedFileSize = document.getElementById('selectedFileSize');
+
+    const zipPasswordInput = document.getElementById('zipPassword');
+    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+    const eyeOpenIcon = document.getElementById('eyeOpenIcon');
+    const eyeClosedIcon = document.getElementById('eyeClosedIcon');
+    const encryptionHint = document.getElementById('encryptionHint');
+
+    const extractBtn = document.getElementById('extractBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const statusBox = document.getElementById('statusBox');
+    const statusSpinner = document.getElementById('statusSpinner');
+    const statusMessage = document.getElementById('statusMessage');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressBarWrap = document.getElementById('progressBarWrap');
+    const progressBarFill = document.getElementById('progressBarFill');
+
+    const resultsSection = document.getElementById('resultsSection');
+    const filesCountBadge = document.getElementById('filesCountBadge');
+    const totalExtractedSize = document.getElementById('totalExtractedSize');
+    const downloadAllZipBtn = document.getElementById('downloadAllZipBtn');
+    const searchFilesInput = document.getElementById('searchFilesInput');
+    const extractedFilesList = document.getElementById('extractedFilesList');
+
+    const previewModal = document.getElementById('previewModal');
+    const previewModalTitle = document.getElementById('previewModalTitle');
+    const previewModalContent = document.getElementById('previewModalContent');
+    const copyPreviewContentBtn = document.getElementById('copyPreviewContentBtn');
+    const closePreviewModalBtn = document.getElementById('closePreviewModalBtn');
+
+    const copyChannelBtn = document.getElementById('copyChannelBtn');
+    const copyChannelText = document.getElementById('copyChannelText');
+    const toastNotification = document.getElementById('toastNotification');
+
+    // نمایش اعلان کوتاه (Toast)
+    let toastTimer = null;
+    function showToast(msg) {
+      toastNotification.textContent = msg;
+      toastNotification.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastNotification.classList.add('hidden');
+      }, 2800);
+    }
+
+    // تابع کپی متن سازگار با همه مرورگرها و WebView تلگرام
+    function copyTextFallback(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.top = '-9999px';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('با موفقیت کپی شد!');
+      } catch (err) {
+        showToast('خطا در کپی کردن متن');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // کپی آیدی کانال در هدر
+    copyChannelBtn.addEventListener('click', () => {
+      copyTextFallback(CHANNEL_ID);
+      copyChannelText.textContent = 'کپی شد ✓';
+      setTimeout(() => {
+        copyChannelText.textContent = 'کپی آیدی';
+      }, 2000);
+    });
+
+    // فرمت حجم فایل به صورت خوانا
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // نمایش وضعیت به کاربر
+    function setStatus(type, message, loading = false, percent = null) {
+      statusBox.classList.remove(
+        'hidden',
+        'bg-sky-500/10', 'border-sky-500/30', 'text-sky-200',
+        'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-200',
+        'bg-rose-500/10', 'border-rose-500/30', 'text-rose-200',
+        'bg-amber-500/10', 'border-amber-500/30', 'text-amber-200'
+      );
+
+      if (type === 'info') {
+        statusBox.classList.add('bg-sky-500/10', 'border-sky-500/30', 'text-sky-200');
+      } else if (type === 'success') {
+        statusBox.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-200');
+      } else if (type === 'error') {
+        statusBox.classList.add('bg-rose-500/10', 'border-rose-500/30', 'text-rose-200');
+      } else if (type === 'warning') {
+        statusBox.classList.add('bg-amber-500/10', 'border-amber-500/30', 'text-amber-200');
+      }
+
+      statusMessage.textContent = message;
+
+      if (loading) {
+        statusSpinner.classList.remove('hidden');
+      } else {
+        statusSpinner.classList.add('hidden');
+      }
+
+      if (percent !== null) {
+        progressPercent.classList.remove('hidden');
+        progressBarWrap.classList.remove('hidden');
+        progressPercent.textContent = `${percent}%`;
+        progressBarFill.style.width = `${percent}%`;
+      } else {
+        progressPercent.classList.add('hidden');
+        progressBarWrap.classList.add('hidden');
+      }
+    }
+
+    // آزادسازی حافظه Blob URLهای قبلی
+    function revokePreviousUrls() {
+      for (const item of extractedItems) {
+        if (item.url) {
+          URL.revokeObjectURL(item.url);
+        }
+      }
+      extractedItems = [];
+    }
+
+    // انتخاب فایل از طریق دکمه یا کلیک روی ناحیه DropZone
+    selectFileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      zipFileInput.click();
+    });
+
+    dropZone.addEventListener('click', () => {
+      zipFileInput.click();
+    });
+
+    dropZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        zipFileInput.click();
+      }
+    });
+
+    // رویدادهای Drag & Drop برای ویندوز و مک
+    ['dragenter', 'dragover'].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('border-sky-400', 'bg-sky-500/10');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((eventName) => {
+      dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('border-sky-400', 'bg-sky-500/10');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        handleSelectedFile(files[0]);
+      }
+    });
+
+    zipFileInput.addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (files && files.length > 0) {
+        handleSelectedFile(files[0]);
+      }
+    });
+
+    // بررسی اولیه فایل انتخاب‌شده
+    async function handleSelectedFile(file) {
+      revokePreviousUrls();
+      resultsSection.classList.add('hidden');
+      encryptionHint.classList.add('hidden');
+
+      currentZipFile = file;
+      selectedFileName.textContent = file.name;
+      selectedFileSize.textContent = `(${formatBytes(file.size)})`;
+      selectedFileBadge.classList.remove('hidden');
+
+      extractBtn.disabled = false;
+      resetBtn.classList.remove('hidden');
+
+      // بررسی سریع اینکه آیا فایل رمزدار است یا خیر
+      try {
+        const reader = new zip.ZipReader(new zip.BlobReader(file));
+        const entries = await reader.getEntries();
+        await reader.close();
+
+        const fileEntries = entries.filter((entry) => !entry.directory);
+        if (fileEntries.length === 0) {
+          setStatus('warning', 'این فایل ZIP خالی است یا فایلی داخل آن وجود ندارد.');
+          return;
+        }
+
+        const hasEncrypted = fileEntries.some((entry) => entry.encrypted);
+        if (hasEncrypted) {
+          encryptionHint.classList.remove('hidden');
+          setStatus(
+            'warning',
+            `این فایل ZIP رمزدار است (${fileEntries.length} فایل شناسایی شد). لطفاً رمز عبور را وارد کرده و دکمه «استخراج فایل‌ها» را بزنید.`
+          );
+          zipPasswordInput.focus();
+        } else {
+          setStatus(
+            'info',
+            `فایل آماده است (${fileEntries.length} فایل بدون رمز شناسایی شد). روی «استخراج فایل‌ها» بزنید.`
+          );
+        }
+      } catch (err) {
+        setStatus(
+          'error',
+          'فایل انتخاب‌شده یک آرشیو ZIP معتبر نیست یا ساختار آن آسیب دیده است.'
+        );
+      }
+    }
+
+    // نمایش / مخفی کردن رمز عبور
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPassword = zipPasswordInput.type === 'password';
+      zipPasswordInput.type = isPassword ? 'text' : 'password';
+      eyeOpenIcon.classList.toggle('hidden', isPassword);
+      eyeClosedIcon.classList.toggle('hidden', !isPassword);
+    });
+
+    // زدن Enter در فیلد پسورد برای شروع استخراج
+    zipPasswordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !extractBtn.disabled) {
+        e.preventDefault();
+        extractZipArchive();
+      }
+    });
+
+    // استخراج کامل فایل ZIP (هم با رمز و هم بدون رمز)
+    async function extractZipArchive() {
+      if (!currentZipFile) return;
+
+      revokePreviousUrls();
+      resultsSection.classList.add('hidden');
+      extractBtn.disabled = true;
+
+      const password = zipPasswordInput.value;
+      setStatus('info', 'در حال خواندن و استخراج فایل‌ها...', true, 0);
+
+      let reader = null;
+      try {
+        reader = new zip.ZipReader(new zip.BlobReader(currentZipFile), {
+          password: password || undefined,
+        });
+
+        const entries = await reader.getEntries();
+        const fileEntries = entries.filter((entry) => !entry.directory);
+
+        if (fileEntries.length === 0) {
+          await reader.close();
+          setStatus('warning', 'هیچ فایلی برای استخراج داخل این ZIP وجود ندارد.');
+          extractBtn.disabled = false;
+          return;
+        }
+
+        let totalBytes = 0;
+        const results = [];
+
+        for (let i = 0; i < fileEntries.length; i++) {
+          const entry = fileEntries[i];
+
+          // جلوگیری از مسیرهای ناامن (Zip Slip)
+          const cleanPath = entry.filename
+            .split('/')
+            .filter((part) => part && part !== '.' && part !== '..')
+            .join('/');
+
+          if (!cleanPath) continue;
+
+          // استخراج داده به صورت Blob
+          const blob = await entry.getData(new zip.BlobWriter(), {
+            password: password || undefined,
+          });
+
+          const fileNameOnly = cleanPath.split('/').pop() || 'file';
+          const ext = fileNameOnly.includes('.')
+            ? fileNameOnly.split('.').pop().toLowerCase()
+            : '';
+
+          const url = URL.createObjectURL(blob);
+          totalBytes += blob.size;
+
+          results.push({
+            name: fileNameOnly,
+            fullPath: cleanPath,
+            size: blob.size,
+            blob,
+            url,
+            ext,
+          });
+
+          const percent = Math.round(((i + 1) / fileEntries.length) * 100);
+          setStatus(
+            'info',
+            `در حال استخراج (${i + 1} از ${fileEntries.length}): ${fileNameOnly}`,
+            true,
+            percent
+          );
+        }
+
+        await reader.close();
+        extractedItems = results;
+
+        setStatus(
+          'success',
+          `استخراج با موفقیت انجام شد! ${extractedItems.length} فایل آماده دانلود است (${CHANNEL_ID}).`,
+          false,
+          100
+        );
+
+        renderExtractedFiles(extractedItems, totalBytes);
+      } catch (err) {
+        if (reader) {
+          try {
+            await reader.close();
+          } catch (_) {}
+        }
+
+        const errMsg = String(err?.message || err || '').toLowerCase();
+        if (
+          errMsg.includes('password') ||
+          errMsg.includes('encrypted') ||
+          errMsg.includes('invalid signature') ||
+          errMsg.includes('wrong')
+        ) {
+          encryptionHint.classList.remove('hidden');
+          setStatus(
+            'error',
+            'رمز عبور اشتباه است یا فایل رمزدار است! لطفاً رمز صحیح را وارد کرده و دوباره تلاش کنید.'
+          );
+          zipPasswordInput.focus();
+          zipPasswordInput.select();
+        } else {
+          setStatus(
+            'error',
+            `خطا در استخراج فایل: ${err?.message || 'فایل خراب یا پشتیبانی‌نشده است.'}`
+          );
+        }
+      } finally {
+        extractBtn.disabled = false;
+      }
+    }
+
+    extractBtn.addEventListener('click', extractZipArchive);
+
+    // نمایش لیست فایل‌های استخراج‌شده
+    function renderExtractedFiles(items, totalBytes = null) {
+      resultsSection.classList.remove('hidden');
+      filesCountBadge.textContent = items.length;
+
+      if (totalBytes !== null) {
+        totalExtractedSize.textContent = `حجم کل فایل‌های استخراج‌شده: ${formatBytes(totalBytes)}`;
+      }
+
+      extractedFilesList.innerHTML = '';
+
+      if (items.length === 0) {
+        extractedFilesList.innerHTML = `
+          <div class="p-6 text-center text-xs sm:text-sm text-slate-400">
+            فایلی مطابق با جستجوی شما پیدا نشد.
+          </div>
+        `;
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      items.forEach((item) => {
+        const row = document.createElement('div');
+        row.className =
+          'p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-900/70 transition-colors';
+
+        const canPreview = PREVIEWABLE_EXTENSIONS.has(item.ext) && item.size <= 2 * 1024 * 1024;
+
+        row.innerHTML = `
+          <div class="flex items-start sm:items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-sky-400 shrink-0 text-xs font-bold uppercase">
+              ${item.ext ? item.ext.slice(0, 4) : 'FILE'}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p dir="ltr" class="text-sm font-semibold text-slate-100 truncate text-left" title="${escapeHtml(item.fullPath)}">
+                ${escapeHtml(item.name)}
+              </p>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                <span dir="ltr">${formatBytes(item.size)}</span>
+                ${item.fullPath !== item.name ? `<span dir="ltr" class="text-slate-500 truncate max-w-[220px]">📁 ${escapeHtml(item.fullPath)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+            ${
+              canPreview
+                ? `<button
+                    type="button"
+                    data-action="preview"
+                    class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-all active:scale-95"
+                  >
+                    مشاهده متن
+                  </button>`
+                : ''
+            }
+            <a
+              href="${item.url}"
+              download="${escapeHtml(item.name)}"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md shadow-sky-600/20 transition-all active:scale-95"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>دانلود</span>
+            </a>
+          </div>
+        `;
+
+        if (canPreview) {
+          const previewBtn = row.querySelector('[data-action="preview"]');
+          previewBtn.addEventListener('click', () => openTextPreview(item));
+        }
+
+        fragment.appendChild(row);
+      });
+
+      extractedFilesList.appendChild(fragment);
+    }
+
+    // جلوگیری از XSS در نمایش نام فایل‌ها
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // جستجو در فایل‌های استخراج‌شده
+    searchFilesInput.addEventListener('input', (e) => {
+      const query = e.target.value.trim().toLowerCase();
+      if (!query) {
+        renderExtractedFiles(extractedItems);
+        return;
+      }
+      const filtered = extractedItems.filter(
+        (item) =>
+          item.name.toLowerCase().includes(query) ||
+          item.fullPath.toLowerCase().includes(query)
+      );
+      renderExtractedFiles(filtered);
+    });
+
+    // پیش‌نمایش فایل‌های متنی / کانفیگ
+    async function openTextPreview(item) {
+      try {
+        const text = await item.blob.text();
+        previewModalTitle.textContent = `${item.name} (${CHANNEL_ID})`;
+        previewModalContent.textContent = text;
+        previewModal.classList.remove('hidden');
+        previewModal.classList.add('flex');
+      } catch (err) {
+        showToast('امکان نمایش متنی این فایل وجود ندارد.');
+      }
+    }
+
+    copyPreviewContentBtn.addEventListener('click', () => {
+      copyTextFallback(previewModalContent.textContent);
+    });
+
+    closePreviewModalBtn.addEventListener('click', () => {
+      previewModal.classList.add('hidden');
+      previewModal.classList.remove('flex');
+    });
+
+    previewModal.addEventListener('click', (e) => {
+      if (e.target === previewModal) {
+        previewModal.classList.add('hidden');
+        previewModal.classList.remove('flex');
+      }
+    });
+
+    // دانلود یکجای همه فایل‌های استخراج‌شده در یک ZIP جدید بدون رمز
+    downloadAllZipBtn.addEventListener('click', async () => {
+      if (extractedItems.length === 0) return;
+
+      const originalText = downloadAllZipBtn.innerHTML;
+      downloadAllZipBtn.disabled = true;
+      downloadAllZipBtn.innerHTML = '<span>در حال آماده‌سازی ZIP...</span>';
+
+      try {
+        const zipWriter = new zip.ZipWriter(new zip.BlobWriter('application/zip'));
+
+        for (const item of extractedItems) {
+          await zipWriter.add(
+            `${CHANNEL_SLUG}/${item.fullPath}`,
+            new zip.BlobReader(item.blob)
+          );
+        }
+
+        // افزودن فایل اطلاعات کانال
+        const infoContent = `Extracted via ${CHANNEL_ID}\nTotal files: ${extractedItems.length}\n`;
+        await zipWriter.add(
+          `${CHANNEL_SLUG}/info_${CHANNEL_SLUG}.txt`,
+          new zip.TextReader(infoContent)
+        );
+
+        const packedBlob = await zipWriter.close();
+        const url = URL.createObjectURL(packedBlob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${CHANNEL_SLUG}_extracted.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast(`فایل ${CHANNEL_SLUG}_extracted.zip آماده دانلود شد!`);
+      } catch (err) {
+        showToast('خطا در ساخت فایل ZIP یکجا');
+      } finally {
+        downloadAllZipBtn.disabled = false;
+        downloadAllZipBtn.innerHTML = originalText;
+      }
+    });
+
+    // پاک کردن و بازنشانی صفحه
+    resetBtn.addEventListener('click', () => {
+      revokePreviousUrls();
+      currentZipFile = null;
+      zipFileInput.value = '';
+      zipPasswordInput.value = '';
+      selectedFileBadge.classList.add('hidden');
+      encryptionHint.classList.add('hidden');
+      statusBox.classList.add('hidden');
+      resultsSection.classList.add('hidden');
+      resetBtn.classList.add('hidden');
+      extractBtn.disabled = true;
+      searchFilesInput.value = '';
+    });
+  </script>
+</body>
+</html>
